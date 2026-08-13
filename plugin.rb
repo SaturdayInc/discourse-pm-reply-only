@@ -13,7 +13,7 @@
 # this plugin enforces the PM-only policy inside the email receiver: when an
 # inbound reply targets a non-PM topic, raise ReplyNotAllowedError — Discourse
 # then sends the sender its standard "you can't reply by email here" rejection.
-#
+# ---
 # The outbound half (added 0.2.0): notifications about public topics carry a
 # banner saying so, and a subject that reads FORUM rather than plain Saturday.
 # Without it the notification still ends with "or reply to this email to

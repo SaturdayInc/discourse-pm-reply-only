@@ -24,6 +24,14 @@ translation override.
 Pairs with the `forum-reply-ingest` Cloudflare Email Worker (inbound pipe) in the
 `sweb` repo. Saturday Inc internal infra.
 
+## Before you push
+
+    ruby script/check_metadata.rb
+
+Discourse parses the header comment block before it boots and crashes on a comment
+line that holds nothing but `#`. That takes down the whole forum, not just this
+plugin. It cost a five minute outage on 2026-08-13.
+
 ## Deploying a change
 
 The plugin is cloned into the container by `hooks: after_code` in the VM's
@@ -34,6 +42,13 @@ up on the running forum without the ~5-10 minute `./launcher rebuild app` downti
       --tunnel-through-iap --command \
       "sudo docker exec app bash -c 'cd /var/www/discourse/plugins/discourse-pm-reply-only && git pull' \
        && sudo docker exec app sv restart unicorn"
+
+Boot the app in a throwaway process **before** restarting unicorn, so a plugin that
+cannot load fails there instead of on the live site:
+
+    sudo docker exec app bash -c \
+      'cd /var/www/discourse && RAILS_ENV=production bundle exec rails runner \
+       "puts Discourse.plugins.map(&:name).sort.join(%q(,))"'
 
 Ruby plugin code loads at boot, so the unicorn restart is what actually applies it.
 Confirm with `/admin/plugins.json`, which reports the loaded commit hash.
