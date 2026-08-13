@@ -37,6 +37,22 @@ after_initialize do
       end
     end
 
+    # Staged users (accounts Discourse invents when someone is emailed into a thread)
+    # get "Reply to this email to respond" instead of the usual instructions, from a
+    # branch with no modifier hook. On a public topic that is the same false promise
+    # the receiver guard refuses, so drop the flag there and let the normal path,
+    # and the modifier below, answer for them too. Private messages keep it: that is
+    # a staged user's only way in. The flag has exactly one other use in core, group
+    # SMTP, which is private-message only, so it is untouched either way.
+    module MessageBuilderGuard
+      def initialize(to, opts = nil)
+        if opts && opts[:only_reply_by_email] && !opts[:private_reply]
+          opts = opts.merge(only_reply_by_email: false)
+        end
+        super(to, opts)
+      end
+    end
+
     # These addresses get the shouty subject; everyone else gets title case.
     LOUD_RECIPIENTS = %w[alex@saturdaymorning.fit michelle@saturdaymorning.fit].freeze
 
@@ -119,6 +135,7 @@ after_initialize do
   end
 
   Email::Receiver.prepend(::PmReplyOnly::ReceiverGuard)
+  Email::MessageBuilder.prepend(::PmReplyOnly::MessageBuilderGuard)
 
   # Public-topic notifications used to close with "Visit Topic or reply to this email
   # to respond", an invitation the receiver guard above then refuses. Point them at

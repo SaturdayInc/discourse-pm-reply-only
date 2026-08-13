@@ -13,7 +13,8 @@ Discourse setting with no PM-vs-topic split; this plugin adds that split by guar
 - the subject reads `Saturday FORUM: ...` for the addresses in `LOUD_RECIPIENTS`
   and `Saturday Forum: ...` for everyone else
 - the closing line says "Visit Topic to respond" instead of inviting an email reply
-  the inbound guard would refuse
+  the inbound guard would refuse, including for staged users, who core sends down a
+  separate "Reply to this email to respond" branch
 
 The banner and subject are applied on `before_email_send`, after Discourse has
 finished styling and immediately before delivery. That is deliberate: email templates
